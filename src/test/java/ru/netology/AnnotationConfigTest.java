@@ -1,0 +1,20 @@
+package ru.netology;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import ru.netology.model.Post;
+import ru.netology.service.PostService;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class AnnotationConfigTest {
+  @Test
+  void createsConnectedBeans() {
+    try (var context = new AnnotationConfigApplicationContext("ru.netology")) {
+      final var service = context.getBean(PostService.class);
+      final var post = service.save(new Post(0, "Spring post"));
+
+      assertEquals("Spring post", service.getById(post.getId()).getContent());
+    }
+  }
+}
