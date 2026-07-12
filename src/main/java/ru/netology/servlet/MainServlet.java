@@ -1,9 +1,9 @@
 package ru.netology.servlet;
 
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import ru.netology.config.JavaConfig;
 import ru.netology.controller.PostController;
 import ru.netology.exception.NotFoundException;
-import ru.netology.repository.InMemoryPostRepository;
-import ru.netology.service.PostService;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -15,12 +15,17 @@ public class MainServlet extends HttpServlet {
   private static final String POSTS_PATH = "/api/posts";
   private static final Pattern POST_BY_ID_PATH = Pattern.compile("/api/posts/\\d+");
   private PostController controller;
+  private AnnotationConfigApplicationContext context;
 
   @Override
   public void init() {
-    final var repository = new InMemoryPostRepository();
-    final var service = new PostService(repository);
-    controller = new PostController(service);
+    context = new AnnotationConfigApplicationContext(JavaConfig.class);
+    controller = context.getBean(PostController.class);
+  }
+
+  @Override
+  public void destroy() {
+    context.close();
   }
 
   @Override
